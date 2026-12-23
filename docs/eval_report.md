@@ -67,8 +67,8 @@
 
 ## 6. 图表
 
-![metrics](01_metrics_ci.png)
-![latency](02_latency_cdf.png)
-![errors](03_error_taxonomy.png)
-![seeds](04_seed_stability.png)
-![moe](05_moe_sparsity.png)
+![metrics](images/01_metrics_ci.png)
+![latency](images/02_latency_cdf.png)
+![errors](images/03_error_taxonomy.png)
+![seeds](images/04_seed_stability.png)
+![moe](images/05_moe_sparsity.png)

@@ -13,4 +13,4 @@
 > v2 列为 3 seed × 30 样本的均值；base / v1 为历史单轮 30 样本结果，
 > 且运行环境不同（HF/NPU vs llama.cpp/CPU），属跨实现对照。
 
-![overview](00_overview.png)
+![overview](images/00_overview.png)

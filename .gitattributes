@@ -1,0 +1,10 @@
+* text=auto
+
+# Windows 批处理必须 CRLF，否则双击执行会解析异常
+*.bat text eol=crlf
+# Shell 脚本强制 LF
+*.sh  text eol=lf
+
+*.png   binary
+*.gguf  binary
+*.part-* binary
