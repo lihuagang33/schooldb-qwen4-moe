@@ -32,16 +32,22 @@
 
 3 seeds × 30 样本 = 90 次生成，CPU 纯推理，T=0.7 / top_p=0.9 / repeat_penalty=1.2。
 
-| 指标 | v2 Q4_K_M（本次） | v1 bf16（HF/NPU） | base（HF/NPU） |
+| 指标 | **v2 Q4_K_M（本次，3 seeds）** | v1 bf16（HF/NPU） | base（HF/NPU） |
 |---|---|---|---|
-| ROUGE-L | 见 `docs/eval_report.md` | 0.1889 | 0.062 |
-| Char-F1 | 同上 | 0.2844 | 0.1482 |
-| BLEU | 同上 | 0.0429 | 0.0146 |
-| School-Fact-Hit | 同上 | 0.40 | — |
-| Cross-School-Leak ↓ | 同上 | 0.00 | 0.00 |
-| Latency P50 ↓ | 同上 | 11.3s | 67.6s |
+| ROUGE-L | **0.1744 ± 0.0153** | 0.1889 | 0.062 |
+| Char-F1 | **0.2674 ± 0.0032** | 0.2844 | 0.1482 |
+| BLEU | **0.0635 ± 0.0152** | 0.0429 | 0.0146 |
+| School-Fact-Hit | **0.500 ± 0.116** | 0.40 | — |
+| Grounding-Precision | **0.1834 ± 0.029** | 0.264 | 0.049 |
+| Cross-School-Leak ↓ | **0.000** | 0.000 | 0.000 |
+| Latency P50 ↓ | **7.69 ± 0.88 s** | 11.3 s | 67.6 s |
+| Throughput ↑ | **3.8 tok/s** | 1.75 tok/s | 1.90 tok/s |
 
-完整报告（含 95% bootstrap 置信区间、错误分类、种子稳定性、MoE 稀疏度、效率表）：[`docs/eval_report.md`](docs/eval_report.md)。
+错误分布（n=90）：答在点上 **73.3%**、与本校事实无重合 16.7%、极短回避 10.0%。
+
+MoE 画像：41 层 × 256 专家，top-8 激活（**稀疏度 3.1%**），激活专家参数 ≈1.03B / 专家总参数 ≈33.0B。CPU 推理 RSS **39.2GB**，模型文件 33.1GiB。
+
+完整报告（含 95% bootstrap 置信区间、种子稳定性、错误分类、效率表、局限）：[`docs/eval_report.md`](docs/eval_report.md)；三期对照汇总：[`docs/summary.md`](docs/summary.md)。
 
 ## 仓库结构
 
