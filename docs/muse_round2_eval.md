@@ -223,3 +223,13 @@ python /workspace/schoolmm/scripts/merge_muse_adapter.py --base /workspace/model
 - 为合并v2b，删除我们第一轮产生的 `merged_v1`（已由v2b取代，v1 adapter仍保留可重建）及v2b/v2a可删中间checkpoint；合并后 `/workspace` 可用 **30GB**（300G总量，91%已用）。
 - 当前 `/workspace/schoolmm/outputs/` 保留 v1 adapter、v2a final_adapter、v2b final_adapter、merged_v2b_replay，以及评测目录；v2b training checkpoints已清，磁盘优先留给最终权重。
 - 最终只读核验：无训练/评测/合并进程、两张NPU均无运行进程；`/workspace` 可用30GB；旧 `gguf_out` 由用户自己管理，未由我删除或改动（用户已自行删到约6.1GB）；`model_full` 37GB未动。
+
+
+## Appendix: existing Qwen4 evaluation figures
+
+The following four historical Qwen4 figures are already stored in docs/images and are surfaced here unchanged:
+
+![quality](images/01_quality.png)
+![school isolation](images/02_school_isolation.png)
+![latency](images/03_latency.png)
+![AB isolation](images/04_ab_isolation.png)
