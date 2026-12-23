@@ -1,0 +1,5 @@
+# 依赖：仅业务层需要；训练与评估另需 torch / transformers / torch_npu / sacrebleu
+fastapi>=0.110
+uvicorn>=0.27
+requests>=2.31
+pydantic>=2.5

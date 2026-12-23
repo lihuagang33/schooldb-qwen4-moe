@@ -1,0 +1,36 @@
+# 模型权重与数据（体积大 / 含业务数据），不入库
+*.gguf
+*.part-*
+*.safetensors
+*.bin
+*.pt
+*.pth
+lora_adapter/
+checkpoints/
+checkpoint-*/
+models/
+model_full/
+gguf_out/
+*.zip
+*.7z
+
+# 数据
+dataset_raw/
+processed_dataset/
+processed_full/
+processed_subset/
+*.jsonl
+
+# 运行产物
+__pycache__/
+*.py[cod]
+*.log
+.eval_*/
+eval_report*/
+smoke_output/
+.venv/
+venv/
+
+# 系统
+.DS_Store
+Thumbs.db

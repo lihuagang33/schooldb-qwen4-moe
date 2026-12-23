@@ -1,0 +1,70 @@
+离线部署说明（llama-server 方案）
+================================================
+
+为什么不用 Ollama
+   本 GGUF 的架构标识是 qwen4exp，Ollama 内置的 llama.cpp 通常滞后于上游，
+   遇到新架构会报 unsupported architecture。llama-server 与转换时用的
+   llama.cpp 同源，架构必然匹配，所以改用 llama-server。
+
+一、下载内容
+   从 Trae 工作区文件面板下载 dist/ 目录下全部文件：
+     schooldb-q4_k_m.gguf.part-000 ~ part-033  34 个 1GB 分卷，合计约 33GB
+                                               （4GB 单卷传输会失败，故用 1GB）
+     schooldb-q4_k_m.gguf.sha256               校验文件
+     合并模型.bat / 合并模型.sh                合并分卷 + 校验
+     校验模型.bat                              双击即校验：查分卷→合并→比对 SHA256
+     启动服务.bat / start_service.sh           启动推理后端 + API 服务
+     07_api_server.py                          FastAPI 业务层（学校隔离）
+     部署说明.txt                              本文件
+
+二、环境要求
+   1. 内存 64GB 以上（模型 33GB）
+   2. 磁盘剩余 40GB 以上（分卷 33GB + 合并后 33GB）
+   3. Python 3.9+，并安装依赖：
+        pip install fastapi uvicorn requests
+   4. llama-server 可执行文件
+        Windows：从 llama.cpp 的 Releases 页面下载 win 版压缩包，
+                 把 llama-server.exe 和随包的 dll 放到本目录（或加入 PATH）
+        Linux/Mac：编译 llama.cpp 后把 llama-server 放进 PATH
+      注意：必须是较新版本，旧版不认识 qwen4exp 架构
+
+三、执行步骤
+   Windows：
+     1. 双击 合并模型.bat        → 合并 9 个分卷并校验 SHA256
+     2. 双击 启动服务.bat        → 先在 8080 起 llama-server，再在 8000 起 API
+
+   Linux/Mac：
+     chmod +x 合并模型.sh start_service.sh
+     ./合并模型.sh
+     ./start_service.sh
+
+   所有文件必须放在同一目录。
+
+四、显存与速度
+   GTX750 只有 8G 显存，装不下 33GB 模型。启动脚本默认 NGL=0（纯 CPU），
+   保证不 OOM。想试 GPU 加速，把启动脚本里的 NGL 改成 4 或 8 对比速度。
+   CPU 推理参考速度：约 7-8 tokens/s（8 线程）。
+
+五、接口
+   GET  /health                 健康检查（含后端状态）
+   POST /v1/school/chat         学校隔离问答（小程序推荐）
+   POST /v1/chat/completions    OpenAI 兼容格式
+   GET  /school/{name}          学校元信息
+
+   调用示例：
+     curl -X POST http://127.0.0.1:8000/v1/school/chat ^
+       -H "Content-Type: application/json" ^
+       -d "{\"school\":\"东北大学\",\"messages\":[{\"role\":\"user\",\"content\":\"宿舍是上床下桌吗？\"}]}"
+
+六、故障处理
+   1. 启动报 unknown model architecture
+      → llama-server 版本太旧，换新版
+   2. 生成全是空行，或陷入 "是；是；是…" 重复
+      → prompt 格式被改了。这个模型的训练格式特殊，必须包含：
+          <|im_start|>system\nReasoning effort is set to off.<|im_end|>
+          <|im_start|>system\n{系统提示}<|im_end|>
+          <|im_start|>user\n{问题}<|im_end|>
+          <|im_start|>assistant\n<think></think>
+       07_api_server.py 里的 build_raw_prompt 已实现该格式，不要改动
+   3. /health 返回 degraded
+      → llama-server 没起来或还在加载模型，看它的控制台窗口
