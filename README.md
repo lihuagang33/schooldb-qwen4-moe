@@ -18,6 +18,24 @@
 | 推理 | llama.cpp `llama-server`（`/completion`），CPU 3.8 tok/s，P50 6.4s |
 | 服务 | FastAPI 业务层，`POST /v1/school/chat` 做学校隔离 |
 
+## 下载模型权重（Release v0.1.0）
+
+模型权重不随 Git 仓库提交。Q4_K_M GGUF（33.1 GiB）已分为 **34 个分卷**，作为附件发布在 [GitHub Release v0.1.0](https://github.com/lihuagang33/schooldb-qwen4-moe/releases/tag/v0.1.0)：
+
+- `schooldb-q4_k_m.gguf.part-000` ～ `part-032`：各 `1,073,741,824` 字节（1 GiB）
+- `schooldb-q4_k_m.gguf.part-033`：`75,337,088` 字节
+- 34 个分卷合计 **`35,508,817,280`** 字节（33.07 GiB）
+
+请将全部34个分卷下载到**同一目录**，然后按 [`docs/本地部署指南.md`](docs/本地部署指南.md) 合并：Windows 双击 `deploy/校验模型.bat`，Linux/macOS 运行 `deploy/合并模型.sh`。合并并校验完成后得到 `schooldb-q4_k_m.gguf`（`35,508,817,280` 字节）。
+
+**合并后整模型 SHA256（最终校验值）：**
+
+```text
+e857c95e81edeb43be50cb8748b56975275f78675fd15ccbcd766480be92fe61
+```
+
+Windows：`Get-FileHash .\schooldb-q4_k_m.gguf -Algorithm SHA256`；Linux/macOS：`sha256sum schooldb-q4_k_m.gguf`。仓库本身不包含任何 `*.gguf` / `*.part-*` 文件。
+
 ## 关键设计：学校隔离
 
 同一句「宿舍是上床下桌吗？」，不同学校必须给出**各自的事实**，而不是通用套话。实现方式：
